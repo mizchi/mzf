@@ -69,7 +69,7 @@ pub fn join_strings(strings : Array[String], separator : String) -> String {
 
 ///|
 /// Count the number of lines in a string
-pub fn count_lines(text : String) -> Int {
+pub fn count_lines(text : String) -> Int32 {
   if text.length() == 0 {
     return 0
   }

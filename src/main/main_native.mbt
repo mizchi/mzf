@@ -8,7 +8,7 @@ async fn read_stdin_lines(read0 : Bool) -> Array[@core.Item] {
 
 ///|
 /// FFI: Check if stdin specifically is a TTY (for detecting pipe input)
-extern "c" fn tui_stdin_is_tty() -> Int = "tui_stdin_is_tty"
+extern "c" fn tui_stdin_is_tty() -> Int32 = "tui_stdin_is_tty"
 
 ///|
 /// Check if stdin is a TTY (for detecting pipe input)
@@ -20,11 +20,11 @@ fn stdin_is_tty() -> Bool {
 ///|
 /// FFI: Write string to stdout directly (always stdout, never /dev/tty)
 #borrow(buf)
-extern "c" fn tui_print_stdout_ffi(buf : FixedArray[Byte], len : Int) = "tui_print_stdout"
+extern "c" fn tui_print_stdout_ffi(buf : FixedArray[Byte], len : Int32) = "tui_print_stdout"
 
 ///|
 /// Encode string to UTF-8 and return as FixedArray[Byte] with length
-fn string_to_utf8(s : String) -> (FixedArray[Byte], Int) {
+fn string_to_utf8(s : String) -> (FixedArray[Byte], Int32) {
   let str_len = s.length()
   let max_size = str_len * 4 // Max 4 bytes per code point
   let buf = FixedArray::make(max_size, b'\x00')
@@ -79,8 +79,8 @@ fn print_stdout(s : String) -> Unit {
 #borrow(path, out_len)
 extern "c" fn tui_read_file(
   path : Bytes,
-  path_len : Int,
-  out_len : FixedArray[Int],
+  path_len : Int32,
+  out_len : FixedArray[Int32],
 ) -> Bytes = "tui_read_file"
 
 ///|
@@ -88,10 +88,10 @@ extern "c" fn tui_read_file(
 #borrow(path, content)
 extern "c" fn tui_write_file(
   path : Bytes,
-  path_len : Int,
+  path_len : Int32,
   content : Bytes,
-  content_len : Int,
-) -> Int = "tui_write_file"
+  content_len : Int32,
+) -> Int32 = "tui_write_file"
 
 ///|
 /// FFI: Execute shell command and capture stdout into provided buffer
@@ -99,10 +99,10 @@ extern "c" fn tui_write_file(
 #borrow(cmd, out_buf)
 extern "c" fn tui_exec_command(
   cmd : Bytes,
-  cmd_len : Int,
+  cmd_len : Int32,
   out_buf : Bytes,
-  out_buf_len : Int,
-) -> Int = "tui_exec_command"
+  out_buf_len : Int32,
+) -> Int32 = "tui_exec_command"
 
 ///|
 /// Execute preview command and return output
@@ -140,7 +140,7 @@ fn read_history_file_sync(path : String) -> Array[String] {
     return []
   }
   let path_bytes = @utf8.encode(path)
-  let out_len : FixedArray[Int] = [0]
+  let out_len : FixedArray[Int32] = [0]
   let content_bytes = tui_read_file(path_bytes, path_bytes.length(), out_len)
   if out_len[0] == 0 {
     return []
@@ -156,7 +156,7 @@ fn read_history_file_sync(path : String) -> Array[String] {
 pub fn write_history_sync(
   path : String,
   query : String,
-  max_size : Int,
+  max_size : Int32,
 ) -> Unit {
   if path.length() == 0 || query.length() == 0 {
     return

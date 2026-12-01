@@ -1,7 +1,7 @@
 ///|
 /// Parse nth indices (e.g., "1,2,3" or "-1")
-fn parse_nth_indices(nth : String) -> Array[Int] {
-  let indices : Array[Int] = []
+fn parse_nth_indices(nth : String) -> Array[Int32] {
+  let indices : Array[Int32] = []
   let chars : Array[Char] = nth.iter().collect()
   let buf = StringBuilder::new()
   let mut negative = false
@@ -30,7 +30,7 @@ fn parse_nth_indices(nth : String) -> Array[Int] {
 
 ///|
 /// Parse integer from string
-fn parse_nth_int(s : String) -> Int {
+fn parse_nth_int(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {
@@ -42,7 +42,7 @@ fn parse_nth_int(s : String) -> Int {
 
 ///|
 /// Extract fields by indices (1-indexed, negative from end)
-fn extract_fields(fields : Array[String], indices : Array[Int]) -> String {
+fn extract_fields(fields : Array[String], indices : Array[Int32]) -> String {
   let buf = StringBuilder::new()
   for i = 0; i < indices.length(); i = i + 1 {
     let idx = indices[i]
@@ -93,15 +93,15 @@ fn filter_with_nth(
 /// Main application state for mzf
 pub struct App {
   mut query : String
-  mut selected_idx : Int
+  mut selected_idx : Int32
   mut running : Bool
   items : Array[@core.Item]
   mut filtered : Array[@core.MatchResult]
-  width : Int
-  height : Int
+  width : Int32
+  height : Int32
   mut result : String?
   // Multi-select: stores original_index of marked items
-  mut marked : Array[Int]
+  mut marked : Array[Int32]
   // Display options
   reverse : Bool // Display from top to bottom
   prompt : String // Input prompt string
@@ -127,7 +127,7 @@ pub struct App {
   ansi : Bool // Enable ANSI color processing
   // History
   history : Array[String] // History entries (most recent last)
-  mut history_idx : Int // Current position in history (-1 = current query)
+  mut history_idx : Int32 // Current position in history (-1 = current query)
   mut saved_query : String // Query saved when entering history navigation
   // Display style
   border : String // Border style (none, rounded, sharp, horizontal)
@@ -138,41 +138,41 @@ pub struct App {
   preview_command : String // Preview command template
   preview_window : String // Preview window spec (right:50%, bottom:40%)
   mut preview_cache : String // Cached preview output
-  mut preview_item_idx : Int // Index of item preview was generated for (-1 = none)
+  mut preview_item_idx : Int32 // Index of item preview was generated for (-1 = none)
   // Inline mode
-  row_offset : Int // Row offset for inline mode (0 for full screen)
+  row_offset : Int32 // Row offset for inline mode (0 for full screen)
 }
 
 ///|
 pub fn App::new(
   items : Array[@core.Item],
-  width : Int,
-  height : Int,
-  initial_query? : String = "",
-  reverse? : Bool = false,
-  prompt? : String = "> ",
-  pointer? : String = "> ",
-  marker? : String = "*",
-  multi? : Bool = false,
-  cycle? : Bool = false,
-  no_sort? : Bool = false,
-  nth? : String = "",
-  delimiter? : String = "",
-  extended? : Bool = false,
-  exact? : Bool = false,
-  ignore_case? : Bool = false,
-  header? : String = "",
-  with_nth? : String = "",
-  expect? : String = "",
-  ansi? : Bool = false,
-  history? : Array[String] = [],
-  border? : String = "none",
-  info? : String = "default",
-  layout? : String = "default",
-  color? : String = "",
-  preview? : String = "",
-  preview_window? : String = "right:50%",
-  row_offset? : Int = 0,
+  width : Int32,
+  height : Int32,
+  initial_query~ : String = "",
+  reverse~ : Bool = false,
+  prompt~ : String = "> ",
+  pointer~ : String = "> ",
+  marker~ : String = "*",
+  multi~ : Bool = false,
+  cycle~ : Bool = false,
+  no_sort~ : Bool = false,
+  nth~ : String = "",
+  delimiter~ : String = "",
+  extended~ : Bool = false,
+  exact~ : Bool = false,
+  ignore_case~ : Bool = false,
+  header~ : String = "",
+  with_nth~ : String = "",
+  expect~ : String = "",
+  ansi~ : Bool = false,
+  history~ : Array[String] = [],
+  border~ : String = "none",
+  info~ : String = "default",
+  layout~ : String = "default",
+  color~ : String = "",
+  preview~ : String = "",
+  preview_window~ : String = "right:50%",
+  row_offset~ : Int32 = 0,
 ) -> App {
   let app : App = {
     query: initial_query,
@@ -403,7 +403,7 @@ fn App::select_down(self : App) -> Unit {
 
 ///|
 /// Calculate the number of visible items (page size)
-fn App::get_page_size(self : App) -> Int {
+fn App::get_page_size(self : App) -> Int32 {
   let header_lines = @core.count_lines(self.header)
   let info_lines = if self.info == "default" { 1 } else { 0 }
   let top_line = 1 // Always have top border or spacer line
@@ -480,7 +480,7 @@ fn App::toggle_mark(self : App) -> Unit {
   }
   if found >= 0 {
     // Remove from marked
-    let new_marked : Array[Int] = []
+    let new_marked : Array[Int32] = []
     for i = 0; i < self.marked.length(); i = i + 1 {
       if i != found {
         new_marked.push(self.marked[i])
@@ -497,7 +497,7 @@ fn App::toggle_mark(self : App) -> Unit {
 
 ///|
 /// Check if an item is marked by original_index
-fn App::is_marked(self : App, original_index : Int) -> Bool {
+fn App::is_marked(self : App, original_index : Int32) -> Bool {
   for i = 0; i < self.marked.length(); i = i + 1 {
     if self.marked[i] == original_index {
       return true
@@ -728,7 +728,7 @@ fn App::get_display_text(self : App, text : String) -> String {
 }
 
 ///|
-fn App::render_item(self : App, buf : StringBuilder, idx : Int) -> Unit {
+fn App::render_item(self : App, buf : StringBuilder, idx : Int32) -> Unit {
   let result = self.filtered[idx]
   let is_cursor = idx == self.selected_idx
   let is_marked = self.is_marked(result.item.original_index)
@@ -782,7 +782,7 @@ fn App::render_item(self : App, buf : StringBuilder, idx : Int) -> Unit {
 
 ///|
 /// Get display width of a string (simple: 1 per char)
-fn string_width(s : String) -> Int {
+fn string_width(s : String) -> Int32 {
   s.iter().count()
 }
 
@@ -906,7 +906,7 @@ fn App::render_bottom_border(self : App, buf : StringBuilder) -> Unit {
 
 ///|
 /// Parse preview window spec and return (position, size_percent)
-fn parse_preview_spec(spec : String) -> (String, Int) {
+fn parse_preview_spec(spec : String) -> (String, Int32) {
   let chars : Array[Char] = spec.iter().collect()
   let pos_buf = StringBuilder::new()
   let size_buf = StringBuilder::new()
@@ -939,7 +939,7 @@ fn parse_preview_spec(spec : String) -> (String, Int) {
 
 ///|
 /// Split preview content into lines with wrapping
-fn split_preview_lines(content : String, max_width : Int) -> Array[String] {
+fn split_preview_lines(content : String, max_width : Int32) -> Array[String] {
   let lines : Array[String] = []
   let chars : Array[Char] = content.iter().collect()
   let len = chars.length()
@@ -1014,7 +1014,7 @@ fn split_preview_lines(content : String, max_width : Int) -> Array[String] {
 
 ///|
 /// Truncate string to specified width (simple, non-ANSI)
-fn truncate_to_width(s : String, max_width : Int) -> String {
+fn truncate_to_width(s : String, max_width : Int32) -> String {
   let chars : Array[Char] = s.iter().collect()
   if chars.length() <= max_width {
     return s
@@ -1028,7 +1028,7 @@ fn truncate_to_width(s : String, max_width : Int) -> String {
 
 ///|
 /// Calculate visible width of a string (excluding ANSI escape codes)
-fn visible_width(s : String) -> Int {
+fn visible_width(s : String) -> Int32 {
   let chars : Array[Char] = s.iter().collect()
   let len = chars.length()
   let mut width = 0
@@ -1060,7 +1060,7 @@ fn visible_width(s : String) -> Int {
 ///|
 /// Truncate string to specified visible width (ANSI-aware)
 /// Preserves ANSI codes but truncates based on visible characters
-fn truncate_to_visible_width(s : String, max_width : Int) -> String {
+fn truncate_to_visible_width(s : String, max_width : Int32) -> String {
   let chars : Array[Char] = s.iter().collect()
   let len = chars.length()
   let buf = StringBuilder::new()
@@ -1199,10 +1199,10 @@ fn App::render_with_preview(self : App) -> String {
 fn App::render_split_horizontal(
   self : App,
   buf : StringBuilder,
-  main_width : Int,
-  preview_width : Int,
+  main_width : Int32,
+  preview_width : Int32,
   preview_lines : Array[String],
-  max_preview_lines : Int,
+  max_preview_lines : Int32,
 ) -> Unit {
   let header_lines = @core.count_lines(self.header)
   let info_lines = if self.info == "default" { 1 } else { 0 }
@@ -1344,10 +1344,10 @@ fn App::render_split_horizontal(
 fn App::render_split_vertical(
   self : App,
   buf : StringBuilder,
-  main_height : Int,
-  _preview_height : Int,
+  main_height : Int32,
+  _preview_height : Int32,
   preview_lines : Array[String],
-  max_preview_lines : Int,
+  max_preview_lines : Int32,
 ) -> Unit {
   let full_width = self.width - 1
   let header_lines = @core.count_lines(self.header)
@@ -1456,7 +1456,7 @@ fn App::render_split_vertical(
 
 ///|
 /// Build top border line for main pane
-fn App::build_top_border_line(self : App, width : Int) -> String {
+fn App::build_top_border_line(self : App, width : Int32) -> String {
   let buf = StringBuilder::new()
   if self.border == "none" {
     // Just spaces
@@ -1487,7 +1487,7 @@ fn App::build_top_border_line(self : App, width : Int) -> String {
 
 ///|
 /// Build bottom border line for main pane
-fn App::build_bottom_border_line(self : App, width : Int) -> String {
+fn App::build_bottom_border_line(self : App, width : Int32) -> String {
   let buf = StringBuilder::new()
   if self.border == "none" {
     for i = 0; i < width; i = i + 1 {
@@ -1517,7 +1517,7 @@ fn App::build_bottom_border_line(self : App, width : Int) -> String {
 
 ///|
 /// Build prompt line (without newline)
-fn App::build_prompt_line(self : App, width : Int) -> String {
+fn App::build_prompt_line(self : App, width : Int32) -> String {
   let buf = StringBuilder::new()
   buf.write_string(self.colors.prompt)
   buf.write_string(self.prompt)
@@ -1560,7 +1560,7 @@ fn App::build_prompt_line(self : App, width : Int) -> String {
 
 ///|
 /// Build separator line
-fn App::build_separator_line(self : App, width : Int) -> String {
+fn App::build_separator_line(self : App, width : Int32) -> String {
   let buf = StringBuilder::new()
   let (_, _, _, _, h_char, _) = get_border_chars(self.border)
   let sep_char = if h_char.length() > 0 { h_char } else { "─" }
@@ -1575,7 +1575,7 @@ fn App::build_separator_line(self : App, width : Int) -> String {
 
 ///|
 /// Build info line
-fn App::build_info_line(self : App, width : Int) -> String {
+fn App::build_info_line(self : App, width : Int32) -> String {
   let buf = StringBuilder::new()
   buf.write_string(self.colors.info)
   if self.marked.length() > 0 {
@@ -1599,7 +1599,7 @@ fn App::build_info_line(self : App, width : Int) -> String {
 
 ///|
 /// Build item line (without newline)
-fn App::build_item_line(self : App, idx : Int, width : Int) -> String {
+fn App::build_item_line(self : App, idx : Int32, width : Int32) -> String {
   let buf = StringBuilder::new()
   let result = self.filtered[idx]
   let is_cursor = idx == self.selected_idx
@@ -1656,7 +1656,7 @@ fn App::build_item_line(self : App, idx : Int, width : Int) -> String {
 
 ///|
 /// Pad a line to specified width
-fn App::pad_line(self : App, s : String, width : Int) -> String {
+fn App::pad_line(self : App, s : String, width : Int32) -> String {
   let buf = StringBuilder::new()
   buf.write_string(self.colors.header)
   buf.write_string(s)
@@ -1671,7 +1671,7 @@ fn App::pad_line(self : App, s : String, width : Int) -> String {
 
 ///|
 /// Build preview pane top border
-fn App::build_preview_top_border(self : App, width : Int) -> String {
+fn App::build_preview_top_border(self : App, width : Int32) -> String {
   let buf = StringBuilder::new()
   buf.write_string(self.colors.border)
   buf.write_string("┌")
@@ -1686,7 +1686,7 @@ fn App::build_preview_top_border(self : App, width : Int) -> String {
 
 ///|
 /// Build preview pane bottom border
-fn App::build_preview_bottom_border(self : App, width : Int) -> String {
+fn App::build_preview_bottom_border(self : App, width : Int32) -> String {
   let buf = StringBuilder::new()
   buf.write_string(self.colors.border)
   buf.write_string("└")
@@ -1704,7 +1704,7 @@ fn App::build_preview_bottom_border(self : App, width : Int) -> String {
 fn App::build_preview_content_line(
   self : App,
   content : String,
-  width : Int,
+  width : Int32,
 ) -> String {
   let buf = StringBuilder::new()
   buf.write_string(self.colors.border)
@@ -1923,14 +1923,14 @@ pub fn App::get_query(self : App) -> String {
 
 ///|
 /// Get number of filtered items
-pub fn App::filtered_count(self : App) -> Int {
+pub fn App::filtered_count(self : App) -> Int32 {
   self.filtered.length()
 }
 
 ///|
 /// Calculate the start index for visible items to ensure selected item is visible
 /// Returns (start_idx, visible_count) where items from start_idx to start_idx+visible_count-1 should be rendered
-fn App::get_visible_range(self : App, max_visible : Int) -> (Int, Int) {
+fn App::get_visible_range(self : App, max_visible : Int32) -> (Int32, Int32) {
   let total = self.filtered.length()
   if total <= max_visible {
     // All items fit, no scrolling needed
@@ -1990,7 +1990,7 @@ pub fn App::get_current_item(self : App) -> String? {
 
 ///|
 /// Get current selected item index (original_index, 1-indexed for preview)
-pub fn App::get_current_line_num(self : App) -> Int {
+pub fn App::get_current_line_num(self : App) -> Int32 {
   if self.filtered.length() > 0 && self.selected_idx < self.filtered.length() {
     self.filtered[self.selected_idx].item.original_index + 1
   } else {
@@ -2015,7 +2015,7 @@ pub fn App::get_marked_items(self : App) -> Array[String] {
 
 ///|
 /// Get marked item indices (0-indexed)
-pub fn App::get_marked_indices(self : App) -> Array[Int] {
+pub fn App::get_marked_indices(self : App) -> Array[Int32] {
   self.marked.copy()
 }
 

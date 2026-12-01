@@ -61,7 +61,7 @@ test "ansi: extract_ansi_codes finds positions" {
 ///|
 test "ansi: insert_ansi_codes reconstructs text" {
   let stripped = "red"
-  let codes : Array[(Int, String)] = [(0, "\u001b[31m"), (3, "\u001b[0m")]
+  let codes : Array[(Int32, String)] = [(0, "\u001b[31m"), (3, "\u001b[0m")]
   let result = insert_ansi_codes(stripped, codes)
   assert_eq(result, "\u001b[31mred\u001b[0m")
 }

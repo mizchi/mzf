@@ -39,9 +39,9 @@ pub fn strip_ansi(text : String) -> String {
 ///|
 /// Extract ANSI codes and their positions from text
 /// Returns array of (position_in_stripped_text, ansi_code) pairs
-pub fn extract_ansi_codes(text : String) -> Array[(Int, String)] {
+pub fn extract_ansi_codes(text : String) -> Array[(Int32, String)] {
   let chars : Array[Char] = text.iter().collect()
-  let codes : Array[(Int, String)] = []
+  let codes : Array[(Int32, String)] = []
   let len = chars.length()
   let mut i = 0
   let mut stripped_pos = 0
@@ -81,7 +81,7 @@ pub fn extract_ansi_codes(text : String) -> Array[(Int, String)] {
 /// Reconstruct text with ANSI codes at given positions
 pub fn insert_ansi_codes(
   stripped_text : String,
-  codes : Array[(Int, String)],
+  codes : Array[(Int32, String)],
 ) -> String {
   let chars : Array[Char] = stripped_text.iter().collect()
   let result = StringBuilder::new()

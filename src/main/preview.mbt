@@ -31,10 +31,10 @@ pub fn shell_escape(s : String) -> String {
 pub fn substitute_placeholders(
   cmd : String,
   item : String,
-  line_num : Int,
+  line_num : Int32,
   query : String,
   marked_items : Array[String],
-  marked_indices : Array[Int],
+  marked_indices : Array[Int32],
 ) -> String {
   let chars : Array[Char] = cmd.iter().collect()
   let buf = StringBuilder::new()
@@ -102,7 +102,7 @@ pub fn substitute_placeholders(
 ///|
 /// Parse preview window spec (e.g., "right:50%", "bottom:40%")
 /// Returns (position, size_percent)
-pub fn parse_preview_window(spec : String) -> (String, Int) {
+pub fn parse_preview_window(spec : String) -> (String, Int32) {
   let chars : Array[Char] = spec.iter().collect()
   let pos_buf = StringBuilder::new()
   let size_buf = StringBuilder::new()
@@ -130,7 +130,7 @@ pub fn parse_preview_window(spec : String) -> (String, Int) {
 }
 
 ///|
-fn parse_preview_int(s : String) -> Int {
+fn parse_preview_int(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {

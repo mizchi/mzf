@@ -21,14 +21,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .mooncakes
-          key: mooncakes-${{ hashFiles('moon.mod.json') }}
+          key: mooncakes-${{ hashFiles('moon.mod') }}
           restore-keys: |
             mooncakes-
 
       - name: Install dependencies
         run: |
           moon update
-          moon install
 
       - name: Format check
         run: moon fmt --check
@@ -40,7 +39,9 @@ jobs:
         run: moon check --target native
 
       - name: Run tests
-        run: moon test --target js
+        run: |
+          moon test --target js
+          moon test --target native
 
   build:
     runs-on: ubuntu-latest
@@ -56,14 +57,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .mooncakes
-          key: mooncakes-${{ hashFiles('moon.mod.json') }}
+          key: mooncakes-${{ hashFiles('moon.mod') }}
           restore-keys: |
             mooncakes-
 
       - name: Install dependencies
         run: |
           moon update
-          moon install
 
       - name: Build JS target
         run: moon build --target js

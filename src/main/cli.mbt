@@ -5,7 +5,7 @@ struct CliOptions {
   show_help : Bool // Show help (-h, --help)
   show_version : Bool // Show version (-v, --version)
   reverse : Bool // Reverse list order (--reverse)
-  height : Int // Height in lines, 0 = full screen (--height)
+  height : Int32 // Height in lines, 0 = full screen (--height)
   prompt : String // Prompt string (--prompt)
   pointer : String // Pointer/cursor string (--pointer)
   marker : String // Marker string for multi-select (--marker)
@@ -28,7 +28,7 @@ struct CliOptions {
   filter : String // Non-interactive filter mode (-f, --filter)
   print_query : Bool // Print query as first line (--print-query)
   header : String // Header string (--header)
-  header_lines : Int // Number of header lines from input (--header-lines)
+  header_lines : Int32 // Number of header lines from input (--header-lines)
   // Display transformation
   with_nth : String // Field index for display (--with-nth)
   // Key handling
@@ -36,7 +36,7 @@ struct CliOptions {
   // Advanced options
   ansi : Bool // Enable ANSI color processing (--ansi)
   history : String // History file path (--history)
-  history_size : Int // Maximum history entries (--history-size, default 1000)
+  history_size : Int32 // Maximum history entries (--history-size, default 1000)
   // Display options
   border : String // Border style (--border: none, rounded, sharp, horizontal)
   info : String // Info line style (--info: default, hidden, inline)
@@ -53,7 +53,7 @@ struct CliOptions {
 
 ///|
 /// Extract value after prefix (e.g., "--query=value" -> "value")
-fn extract_value(arg : String, prefix_len : Int) -> String {
+fn extract_value(arg : String, prefix_len : Int32) -> String {
   let chars : Array[Char] = arg.iter().collect()
   let buf = StringBuilder::new()
   for j = prefix_len; j < chars.length(); j = j + 1 {
@@ -342,7 +342,7 @@ fn parse_args() -> CliOptions {
 
 ///|
 /// Parse integer from string (simple implementation)
-fn parse_int(s : String) -> Int {
+fn parse_int(s : String) -> Int32 {
   let mut result = 0
   for c in s {
     if c >= '0' && c <= '9' {

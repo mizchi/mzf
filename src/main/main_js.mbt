@@ -51,7 +51,7 @@ fn read_history_file_js(path : String) -> Array[String] {
 
 ///|
 /// Write history file (fzf-compatible: read, append, truncate, write)
-fn write_history_js(path : String, query : String, max_size : Int) -> Unit {
+fn write_history_js(path : String, query : String, max_size : Int32) -> Unit {
   if path.length() == 0 || query.length() == 0 {
     return
   }

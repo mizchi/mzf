@@ -27,7 +27,7 @@ pub let ansi_magenta : String = "\u001b[35m"
 /// Generate highlighted text with match positions marked
 pub fn highlight_text(
   text : String,
-  match_positions : Array[Int],
+  match_positions : Array[Int32],
   highlight_color : String,
 ) -> String {
   if match_positions.length() == 0 {
@@ -188,5 +188,5 @@ pub fn ColorScheme::parse(spec : String) -> ColorScheme {
       }
     }
   }
-  { fg, prompt, pointer, marker, info, header, border, hl }
+  { fg, prompt, pointer, marker, info, header, border, hl, }
 }

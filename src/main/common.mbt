@@ -75,7 +75,7 @@ pub fn parse_history_content(content : String) -> Array[String] {
 pub fn build_history_output(
   existing : Array[String],
   new_query : String,
-  max_size : Int,
+  max_size : Int32,
 ) -> String {
   // Append new query
   existing.push(new_query)
@@ -105,10 +105,10 @@ pub struct HeaderExtraction {
 /// Extract first N lines as header from items
 pub fn extract_header_lines(
   items : Array[@core.Item],
-  header_lines : Int,
+  header_lines : Int32,
 ) -> HeaderExtraction {
   if header_lines <= 0 {
-    return { items, header: "" }
+    return { items, header: "", }
   }
   if items.length() <= header_lines {
     // All items become header, no items left
@@ -119,7 +119,7 @@ pub fn extract_header_lines(
       }
       buf.write_string(items[i].text)
     }
-    return { items: [], header: buf.to_string() }
+    return { items: [], header: buf.to_string(), }
   }
   // Extract header lines and reindex remaining
   let header_items : Array[@core.Item] = []
@@ -140,7 +140,7 @@ pub fn extract_header_lines(
     }
     buf.write_string(header_items[i].text)
   }
-  { items: remaining_items, header: buf.to_string() }
+  { items: remaining_items, header: buf.to_string(), }
 }
 
 ///|

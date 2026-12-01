@@ -1,24 +1,24 @@
 ///|
 /// Scoring constants (based on fzf/skim)
-let score_match : Int = 16
+let score_match : Int32 = 16
 
 ///|
-let bonus_consecutive : Int = 16
+let bonus_consecutive : Int32 = 16
 
 ///|
-let bonus_boundary : Int = 8
+let bonus_boundary : Int32 = 8
 
 ///|
-let bonus_camel_case : Int = 8
+let bonus_camel_case : Int32 = 8
 
 ///|
-let bonus_first_char : Int = 8
+let bonus_first_char : Int32 = 8
 
 ///|
-let penalty_gap_start : Int = 3
+let penalty_gap_start : Int32 = 3
 
 ///|
-let penalty_gap_extension : Int = 1
+let penalty_gap_extension : Int32 = 1
 
 ///|
 /// Check if a character is a word boundary character
@@ -70,7 +70,7 @@ fn chars_match(
 ///|
 /// Fuzzy match a pattern against text
 /// Returns Some((score, match_positions)) if matched, None otherwise
-pub fn fuzzy_match(pattern : String, text : String) -> (Int, Array[Int])? {
+pub fn fuzzy_match(pattern : String, text : String) -> (Int32, Array[Int32])? {
   if pattern.length() == 0 {
     return Some((0, []))
   }
@@ -82,7 +82,7 @@ pub fn fuzzy_match(pattern : String, text : String) -> (Int, Array[Int])? {
   let text_chars : Array[Char] = text.iter().collect()
 
   // First pass: check if all pattern chars exist in text (in order)
-  let positions : Array[Int] = []
+  let positions : Array[Int32] = []
   let mut pattern_idx = 0
   for text_idx = 0; text_idx < text_chars.length(); text_idx = text_idx + 1 {
     if pattern_idx < pattern_chars.length() &&
@@ -108,7 +108,7 @@ pub fn fuzzy_match(pattern : String, text : String) -> (Int, Array[Int])? {
 
 ///|
 /// Calculate score based on match positions
-fn calculate_score(text_chars : Array[Char], positions : Array[Int]) -> Int {
+fn calculate_score(text_chars : Array[Char], positions : Array[Int32]) -> Int32 {
   if positions.length() == 0 {
     return 0
   }
@@ -204,7 +204,7 @@ pub fn exact_match(
   pattern : String,
   text : String,
   force_case_insensitive : Bool,
-) -> (Int, Array[Int])? {
+) -> (Int32, Array[Int32])? {
   if pattern.length() == 0 {
     return Some((0, []))
   }
@@ -235,7 +235,7 @@ pub fn exact_match(
     }
     if matched {
       // Build positions array
-      let positions : Array[Int] = []
+      let positions : Array[Int32] = []
       for i = 0; i < pattern_chars.length(); i = i + 1 {
         positions.push(start + i)
       }
@@ -347,7 +347,7 @@ pub struct SearchTerm {
 /// Parse a single search term (handles ^, $, ', ! modifiers)
 fn parse_search_term(term : String) -> SearchTerm {
   if term.length() == 0 {
-    return { pattern: "", term_type: Fuzzy, inverse: false }
+    return { pattern: "", term_type: Fuzzy, inverse: false, }
   }
   let chars : Array[Char] = term.iter().collect()
   let mut start = 0
@@ -359,7 +359,7 @@ fn parse_search_term(term : String) -> SearchTerm {
     start = 1
   }
   if start >= chars.length() {
-    return { pattern: "", term_type: Fuzzy, inverse }
+    return { pattern: "", term_type: Fuzzy, inverse, }
   }
 
   // Check for prefix/suffix/exact modifiers
@@ -390,7 +390,7 @@ fn parse_search_term(term : String) -> SearchTerm {
   for i = pattern_start; i < pattern_end; i = i + 1 {
     buf.write_char(chars[i])
   }
-  { pattern: buf.to_string(), term_type, inverse }
+  { pattern: buf.to_string(), term_type, inverse, }
 }
 
 ///|
@@ -454,13 +454,13 @@ fn match_term(
   term : SearchTerm,
   text : String,
   case_sensitive : Bool,
-) -> (Bool, Array[Int]) {
+) -> (Bool, Array[Int32]) {
   if term.pattern.length() == 0 {
     return (not(term.inverse), [])
   }
   let pattern_chars : Array[Char] = term.pattern.iter().collect()
   let text_chars : Array[Char] = text.iter().collect()
-  let (matched, positions) : (Bool, Array[Int]) = match term.term_type {
+  let (matched, positions) : (Bool, Array[Int32]) = match term.term_type {
     Fuzzy => {
       // Use existing fuzzy match logic
       let result = if case_sensitive {
@@ -485,7 +485,7 @@ fn match_term(
         (false, [])
       } else {
         let mut ok = true
-        let positions : Array[Int] = []
+        let positions : Array[Int32] = []
         for i = 0; i < pattern_chars.length(); i = i + 1 {
           if not(chars_match(pattern_chars[i], text_chars[i], case_sensitive)) {
             ok = false
@@ -502,7 +502,7 @@ fn match_term(
       } else {
         let start = text_chars.length() - pattern_chars.length()
         let mut ok = true
-        let positions : Array[Int] = []
+        let positions : Array[Int32] = []
         for i = 0; i < pattern_chars.length(); i = i + 1 {
           if not(
               chars_match(
@@ -524,7 +524,7 @@ fn match_term(
         (false, [])
       } else {
         let mut ok = true
-        let positions : Array[Int] = []
+        let positions : Array[Int32] = []
         for i = 0; i < pattern_chars.length(); i = i + 1 {
           if not(chars_match(pattern_chars[i], text_chars[i], case_sensitive)) {
             ok = false
@@ -551,7 +551,7 @@ pub fn extended_match(
   query : String,
   text : String,
   case_sensitive : Bool,
-) -> (Bool, Int, Array[Int])? {
+) -> (Bool, Int32, Array[Int32])? {
   let or_groups = parse_extended_query(query)
   if or_groups.length() == 0 {
     return Some((true, 0, []))
@@ -561,7 +561,7 @@ pub fn extended_match(
   for group in or_groups {
     let mut all_matched = true
     let mut total_score = 0
-    let all_positions : Array[Int] = []
+    let all_positions : Array[Int32] = []
 
     // All terms in the group must match (AND logic)
     for term in group {
@@ -639,7 +639,7 @@ pub fn filter_extended_no_sort(
 pub fn fuzzy_match_ignore_case(
   pattern : String,
   text : String,
-) -> (Int, Array[Int])? {
+) -> (Int32, Array[Int32])? {
   if pattern.length() == 0 {
     return Some((0, []))
   }
@@ -652,7 +652,7 @@ pub fn fuzzy_match_ignore_case(
   let text_chars : Array[Char] = text.iter().collect()
 
   // First pass: check if all pattern chars exist in text (in order)
-  let positions : Array[Int] = []
+  let positions : Array[Int32] = []
   let mut pattern_idx = 0
   for text_idx = 0; text_idx < text_chars.length(); text_idx = text_idx + 1 {
     if pattern_idx < pattern_chars.length() &&
