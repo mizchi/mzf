@@ -1,0 +1,24 @@
+name = "paveg/mzf"
+
+version = "0.3.1"
+
+readme = "README.md"
+
+repository = "https://github.com/paveg/mzf"
+
+license = "MIT"
+
+keywords = [ "fuzzy-finder", "tui", "cli", "fzf" ]
+
+description = "Lightweight fuzzy finder CLI tool written in MoonBit"
+
+source = "src"
+
+preferred_target = "native"
+
+supported_targets = "native+js"
+
+import {
+  "mizchi/tui@0.10.3",
+  "moonbitlang/async@0.22.11",
+}
